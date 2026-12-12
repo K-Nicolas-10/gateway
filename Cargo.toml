@@ -5,10 +5,13 @@ edition = "2024"
 publish = false
 
 [dependencies]
+
+[target.'cfg(target_arch = "xtensa")'.dependencies]
 critical-section = "1"
 embassy-executor = "0.10.0"
 embassy-futures = "0.1"
-embassy-net = { version = "0.8.0", features = ["dhcpv4", "medium-ethernet", "proto-ipv4", "tcp"] }
+embassy-net = { version = "0.8.0", features = ["dhcpv4", "dns", "medium-ethernet", "proto-ipv4", "tcp"] }
+embassy-sync = "0.7.2"
 embassy-time = "0.5.1"
 esp-alloc = { version = "0.12.0", features = ["esp32"] }
 esp-backtrace = { version = "0.21.0", features = ["esp32", "panic-handler", "log-04"] }
