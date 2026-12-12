@@ -135,7 +135,9 @@ async fn main(spawner: Spawner) -> ! {
                 Err(e) => {
                     batch.attempts += 1;
                     warn!("send failed (attempt {}): {:?}", batch.attempts, e);
-                    if batch.attempts >= MAX_ATTEMPTS {
+                    // A 4xx rejects the batch itself (400 bad batch, 401 bad token), so a retry can't help.
+                    let rejected = matches!(e, ingest::Error::Status(400..=499));
+                    if rejected || batch.attempts >= MAX_ATTEMPTS {
                         queue.pop_front();
                     }
                     break;
