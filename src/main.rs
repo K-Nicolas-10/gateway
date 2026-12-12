@@ -174,7 +174,14 @@ async fn ble_task(controller: ExternalController<BleConnector<'static>, 1>) {
     let mut scanner = Scanner::new(&mut central);
 
     // Passive scanning never transmits. Duplicate filtering stays off, because counts need every packet.
-    let config = ScanConfig { active: false, ..Default::default() };
+    // A scan window shorter than the interval leaves radio time for Wi-Fi.
+    // A continuous scan starves the Wi-Fi handshake, and the gateway never joins the network.
+    let config = ScanConfig {
+        active: false,
+        interval: embassy_time::Duration::from_millis(100),
+        window: embassy_time::Duration::from_millis(50),
+        ..Default::default()
+    };
     let (result, _) = join(runner.run_with_handler(&Collector), async {
         let _session = scanner.scan(&config).await.unwrap();
         info!("ble scanning");
