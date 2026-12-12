@@ -18,8 +18,8 @@ use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use embassy_executor::Spawner;
-use embassy_futures::join::join;
-use embassy_net::{Runner, StackResources};
+use embassy_futures::{join::join, select::select};
+use embassy_net::{Runner, Stack, StackResources};
 use embassy_time::{Duration, Instant, Ticker, Timer};
 use esp_alloc as _;
 use esp_backtrace as _;
@@ -108,7 +108,7 @@ async fn main(spawner: Spawner) -> ! {
 
     spawner.spawn(wifi_task(wifi).unwrap());
     spawner.spawn(net_task(runner).unwrap());
-    spawner.spawn(ble_task(ExternalController::new(ble)).unwrap());
+    spawner.spawn(ble_task(ExternalController::new(ble), stack).unwrap());
 
     let mut queue: VecDeque<Batch> = VecDeque::new();
     let mut ticker = Ticker::every(Duration::from_secs(1));
@@ -168,7 +168,7 @@ async fn net_task(mut runner: Runner<'static, Interface>) {
 }
 
 #[embassy_executor::task]
-async fn ble_task(controller: ExternalController<BleConnector<'static>, 1>) {
+async fn ble_task(controller: ExternalController<BleConnector<'static>, 1>, net: Stack<'static>) {
     let mut resources: HostResources<DefaultPacketPool, 1, 1> = HostResources::new();
     let stack = trouble_host::new(controller, &mut resources).build();
     let mut runner = stack.runner();
@@ -176,11 +176,25 @@ async fn ble_task(controller: ExternalController<BleConnector<'static>, 1>) {
     let mut scanner = Scanner::new(&mut central);
 
     // Passive scanning never transmits. Duplicate filtering stays off, because counts need every packet.
-    let config = ScanConfig { active: false, ..Default::default() };
+    // A scan window shorter than the interval leaves radio time for Wi-Fi.
+    // A continuous scan starves the Wi-Fi handshake, and the gateway never joins the network.
+    let config = ScanConfig {
+        active: false,
+        interval: embassy_time::Duration::from_millis(100),
+        window: embassy_time::Duration::from_millis(50),
+        ..Default::default()
+    };
     let (result, _) = join(runner.run_with_handler(&Collector), async {
-        let _session = scanner.scan(&config).await.unwrap();
-        info!("ble scanning");
-        core::future::pending::<()>().await
+        // Scan only once the gateway has an address. Without a server to send to, sightings are
+        // useless, and even a gapped scan slows the Wi-Fi handshake and DHCP by several retries.
+        loop {
+            net.wait_config_up().await;
+            let session = scanner.scan(&config).await.unwrap();
+            info!("ble scanning");
+            select(net.wait_config_down(), net.wait_link_down()).await;
+            drop(session);
+            info!("ble scan paused until wifi reconnects");
+        }
     })
     .await;
     panic!("ble runner stopped: {:?}", result);
