@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/K-Nicolas-10/gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/K-Nicolas-10/gateway/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-> Part of **BPConnect**, built for Hackstage: [bracelet](https://github.com/K-Nicolas-10/festival-smart-bracelet) → [gateway](https://github.com/K-Nicolas-10/gateway) (this repo) → [dashboard + Wrapped](https://github.com/bmardale/hackstage-web)
+> Part of **BPConnect**, built for Hackstage: [bracelet](https://github.com/K-Nicolas-10/festival-smart-bracelet) → [gateway](https://github.com/K-Nicolas-10/gateway) (this repo) → [dashboard + Wrapped](https://github.com/K-Nicolas-10/hackstage-web)
 
 BLE-to-Wi-Fi gateway firmware for Hackstage / BPConnect festival tracking. Runs on an **ESP32 (ESP-WROOM-32)**, written in `no_std` Rust with Embassy, `embassy-net`, and trouBLE.
 
