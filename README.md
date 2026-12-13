@@ -1,5 +1,9 @@
 # gateway
 
+[![CI](https://github.com/K-Nicolas-10/gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/K-Nicolas-10/gateway/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+> Part of **BPConnect**, built for Hackstage: [bracelet](https://github.com/K-Nicolas-10/festival-smart-bracelet) → [gateway](https://github.com/K-Nicolas-10/gateway) (this repo) → [dashboard + Wrapped](https://github.com/bmardale/hackstage-web)
+
 BLE-to-Wi-Fi gateway firmware for Hackstage / BPConnect festival tracking. Runs on an **ESP32 (ESP-WROOM-32)**, written in `no_std` Rust with Embassy, `embassy-net`, and trouBLE.
 
 Gateways sit around stages, bars, and food courts. Each gateway listens passively for bracelet advertisements, aggregates sightings into 1-second windows, and posts one JSON batch per second over Wi-Fi to the Hackstage ingest API. The server resolves tags and computes zone occupancy.
@@ -7,6 +11,9 @@ Gateways sit around stages, bars, and food courts. Each gateway listens passivel
 ```text
 bracelet ──BLE legacy advert (4 Hz)──▶ gateway (this repo) ──HTTP POST (1 Hz)──▶ Hackstage server
 ```
+
+<p align="center"><img src="docs/images/live-map.jpg" alt="BPConnect live map with nine gateways, zone counts and arrival warnings" width="820"></p>
+<p align="center"><sub>What the gateways feed: the BPConnect live map, here driven by the simulator with 100 bracelets and nine gateways.</sub></p>
 
 The cross-repo wire contract lives in `hackstage-web`: `proto/hackstage/v1/ingest.proto` and `docs/FIRMWARE.md` (referenced from `docs/SPEC.md`).
 
@@ -115,3 +122,7 @@ cargo +stable test --lib --target x86_64-unknown-linux-gnu
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Detailed task topology, memory layout, coexistence rules, wire format, and failure modes |
 | [docs/adr/](docs/adr/README.md) | Architecture Decision Records |
 | [AGENTS.md](AGENTS.md) | Coding conventions, interoperability invariants, and contributor/agent guide |
+
+## License
+
+[MIT](LICENSE)
